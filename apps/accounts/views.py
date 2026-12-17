@@ -69,7 +69,21 @@ def mechanic_dashboard(request):
     if request.user.role != "mechanic":
         messages.warning(request, "That dashboard is for mechanic accounts.")
         return redirect("accounts:dashboard_redirect")
-    return render(request, "accounts/mechanic_dashboard.html")
+    from apps.jobs.models import JobCard
+
+    active_jobs = JobCard.objects.filter(
+        appointment__assignments__is_active=True,
+        appointment__assignments__mechanic=request.user,
+    ).count()
+    past_jobs = (
+        JobCard.objects
+        .filter(appointment__assignments__mechanic=request.user,
+                appointment__assignments__is_active=False)
+        .distinct().count()
+    )
+    return render(request, "accounts/mechanic_dashboard.html", {
+        "active_jobs": active_jobs, "past_jobs": past_jobs,
+    })
 
 
 @login_required

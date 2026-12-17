@@ -4,7 +4,10 @@
 
 {% block sidebar_links %}
 <li class="nav-item mb-2">
-  <a class="nav-link dash-link" href="#jobs"><i class="bi bi-wrench-adjustable"></i> My assigned jobs</a>
+  <a class="nav-link dash-link active" href="{% url 'accounts:mechanic_dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a>
+</li>
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link" href="{% url 'jobs:list' %}"><i class="bi bi-wrench-adjustable"></i> My jobs</a>
 </li>
 {% endblock %}
 
@@ -12,12 +15,33 @@
 <h1 class="h4 fw-bold mb-1">Welcome back, {{ user.get_full_name|default:user.username }}</h1>
 <p class="text-muted">Mechanic dashboard</p>
 
-<section id="jobs" class="card shadow-sm">
-  <div class="card-header fw-bold"><i class="bi bi-wrench-adjustable"></i> My assigned jobs</div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Active assigned jobs</div>
+        <div class="fs-2 fw-bold">{{ active_jobs }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Previously assigned jobs</div>
+        <div class="fs-2 fw-bold">{{ past_jobs }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="card shadow-sm">
+  <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-wrench-adjustable"></i> My assigned jobs</span>
+    <a class="btn btn-sm btn-accent" href="{% url 'jobs:list' %}">Open job list</a>
+  </div>
   <div class="card-body text-muted">
-    Job cards assigned to you, vehicle inspections, quotations, repair
-    progress updates and spare-parts usage appear here in their upcoming
-    development stages.
+    Inspect assigned vehicles, record findings and labour costs, and keep
+    repair progress up to date from the job list.
   </div>
 </section>
 {% endblock %}

@@ -1,0 +1,74 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Job card #{{ job_card.pk }} &mdash; AutoCare Workshop{% endblock %}
+
+{% block sidebar_links %}
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link active" href="{% url 'jobs:list' %}"><i class="bi bi-wrench-adjustable"></i> My jobs</a>
+</li>
+{% endblock %}
+
+{% block dashboard %}
+<h1 class="h4 fw-bold mb-3">Job card #{{ job_card.pk }}</h1>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <section class="card shadow-sm mb-4">
+      <div class="card-header fw-bold">Appointment and vehicle</div>
+      <div class="card-body">
+        <table class="table table-striped mb-0">
+          <tr><th>Vehicle</th><td>{{ job_card.vehicle }}</td></tr>
+          <tr><th>Service</th><td>{{ job_card.service }}</td></tr>
+          <tr><th>Customer</th><td>{{ job_customer_name }}</td></tr>
+          <tr><th>Appointment</th><td>{{ job_card.appointment.appointment_date }} at {{ job_card.appointment.start_time }}</td></tr>
+          <tr><th>Repair status</th><td><span class="badge bg-primary">{{ job_card.get_status_display }}</span></td></tr>
+        </table>
+      </div>
+    </section>
+    <section class="card shadow-sm">
+      <div class="card-header fw-bold">Inspection and repair</div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Inspection findings</dt><dd class="col-sm-8">{{ job_card.inspection_findings|default:"&mdash;" }}</dd>
+          <dt class="col-sm-4">Problems identified</dt><dd class="col-sm-8">{{ job_card.problems_identified|default:"&mdash;" }}</dd>
+          <dt class="col-sm-4">Recommended repairs</dt><dd class="col-sm-8">{{ job_card.recommended_repairs|default:"&mdash;" }}</dd>
+          <dt class="col-sm-4">Repair description</dt><dd class="col-sm-8">{{ job_card.repair_description|default:"&mdash;" }}</dd>
+          <dt class="col-sm-4">Labour cost</dt><dd class="col-sm-8">{{ job_card.labour_cost }}</dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+  <div class="col-lg-6">
+    <section class="card shadow-sm">
+      <div class="card-header fw-bold">Job update history</div>
+      <div class="card-body">
+        {% if job_card.updates.all %}
+        <table class="table table-striped mb-0">
+          <thead><tr><th>When</th><th>Change</th><th>Description</th><th>By</th></tr></thead>
+          <tbody>
+            {% for update in job_card.updates.all %}
+            <tr>
+              <td>{{ update.created_at }}</td>
+              <td>{{ update.previous_status }} &rarr; {{ update.new_status }}</td>
+              <td>{{ update.description }}</td>
+              <td>{{ update.updated_by }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted mb-0">No updates recorded yet.</p>
+        {% endif %}
+      </div>
+    </section>
+    <div class="mt-3">
+      {% if job_card.status == 'awaiting_inspection' %}
+        <a class="btn btn-accent" href="{% url 'jobs:inspect' job_card.pk %}">Record inspection</a>
+      {% elif job_card.status != 'ready_for_collection' %}
+        <a class="btn btn-accent" href="{% url 'jobs:progress' job_card.pk %}">Update repair progress</a>
+      {% endif %}
+      <a class="btn btn-outline-dark" href="{% url 'jobs:list' %}">Back to my jobs</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

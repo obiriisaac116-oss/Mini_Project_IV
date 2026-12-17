@@ -52,6 +52,8 @@ class AppointmentAdmin(admin.ModelAdmin):
 
     @admin.action(description="Approve selected appointments")
     def approve_selected(self, request, queryset):
+        from apps.jobs.services import ensure_job_card
+
         approved = 0
         for appointment in queryset.filter(status=Appointment.STATUS_PENDING):
             with transaction.atomic():
@@ -65,6 +67,7 @@ class AppointmentAdmin(admin.ModelAdmin):
                     reason="Approved by administrator.",
                     changed_by=request.user,
                 )
+                ensure_job_card(appointment)
             approved += 1
         self.message_user(
             request, f"{approved} appointment(s) approved.", messages.SUCCESS
@@ -91,6 +94,8 @@ class AppointmentAdmin(admin.ModelAdmin):
         )
 
     def save_model(self, request, obj, form, change):
+        from apps.jobs.services import ensure_job_card
+
         if not change:
             super().save_model(request, obj, form, change)
             return
@@ -108,6 +113,8 @@ class AppointmentAdmin(admin.ModelAdmin):
                 messages.ERROR,
             )
             return
+        if obj.status == Appointment.STATUS_APPROVED:
+            ensure_job_card(obj)
         if (previous_date != obj.appointment_date
                 or previous_start != obj.start_time):
             action = "rescheduled"
