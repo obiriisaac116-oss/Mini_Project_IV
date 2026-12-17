@@ -13,6 +13,7 @@ urlpatterns = [
     path("", include("apps.accounts.urls")),  # auth + role dashboards
     path("services/", include("apps.services.urls")),  # public catalogue
     path("dashboard/vehicles/", include("apps.vehicles.urls")),  # customer CRUD
+    path("dashboard/appointments/", include("apps.scheduling.urls")),
 ]
 
 if settings.DEBUG:

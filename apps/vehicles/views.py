@@ -6,28 +6,13 @@ Access rules enforced here:
   can never list or edit another customer's vehicle.
 """
 
-from functools import wraps
-
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
+
+from apps.accounts.decorators import customer_required
 
 from .forms import VehicleForm
 from .models import Vehicle
-
-
-def customer_required(view):
-    """Allow only customer-role users; others bounce to their dashboard."""
-
-    @wraps(view)
-    @login_required
-    def wrapper(request, *args, **kwargs):
-        if request.user.role != "customer":
-            messages.warning(request, "That page is for customer accounts.")
-            return redirect("accounts:dashboard_redirect")
-        return view(request, *args, **kwargs)
-
-    return wrapper
 
 
 @customer_required

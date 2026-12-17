@@ -1,0 +1,88 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}My appointments &mdash; AutoCare Workshop{% endblock %}
+
+{% block sidebar_links %}
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'accounts:customer_dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'scheduling:booking_start' %}"><i class="bi bi-calendar-plus"></i> Book appointment</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link active" href="{% url 'scheduling:list' %}"><i class="bi bi-calendar-week"></i> My appointments</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'vehicles:list' %}"><i class="bi bi-car-front"></i> My vehicles</a></li>
+{% endblock %}
+
+{% block dashboard %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 fw-bold mb-0">My appointments</h1>
+  <a class="btn btn-accent" href="{% url 'scheduling:booking_start' %}">
+    <i class="bi bi-calendar-plus"></i> Book appointment
+  </a>
+</div>
+
+<section class="card shadow-sm mb-4">
+  <div class="card-header fw-bold"><i class="bi bi-calendar-event"></i> Upcoming appointments</div>
+  <div class="card-body">
+    {% if upcoming %}
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0">
+        <thead><tr><th>Date</th><th>Time</th><th>Vehicle</th><th>Service</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+          {% for appointment in upcoming %}
+          <tr>
+            <td>{{ appointment.appointment_date }}</td>
+            <td>{{ appointment.start_time }}</td>
+            <td>{{ appointment.vehicle }}</td>
+            <td>{{ appointment.service }}</td>
+            <td><span class="badge bg-warning text-dark">{{ appointment.get_status_display }}</span></td>
+            <td class="text-end">
+              {% if appointment.status == 'pending' %}
+              <a class="btn btn-sm btn-outline-dark" href="{% url 'scheduling:reschedule_start' appointment.pk %}">Reschedule</a>
+              <form method="post" class="d-inline" action="{% url 'scheduling:cancel' appointment.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger"
+                        onclick="return confirm('Cancel this appointment?');">Cancel</button>
+              </form>
+              {% else %}
+              <span class="text-muted small">Contact the workshop to change this booking.</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">No upcoming appointments yet.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card shadow-sm">
+  <div class="card-header fw-bold"><i class="bi bi-clock-history"></i> Previous appointments</div>
+  <div class="card-body">
+    {% if previous %}
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0">
+        <thead><tr><th>Date</th><th>Time</th><th>Vehicle</th><th>Service</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for appointment in previous %}
+          <tr>
+            <td>{{ appointment.appointment_date }}</td>
+            <td>{{ appointment.start_time }}</td>
+            <td>{{ appointment.vehicle }}</td>
+            <td>{{ appointment.service }}</td>
+            <td>
+              {% if appointment.status == 'rejected' %}<span class="badge bg-danger">{{ appointment.get_status_display }}</span>
+              {% elif appointment.status == 'cancelled' %}<span class="badge bg-secondary">{{ appointment.get_status_display }}</span>
+              {% elif appointment.status == 'completed' %}<span class="badge bg-success">{{ appointment.get_status_display }}</span>
+              {% else %}<span class="badge bg-dark">{{ appointment.get_status_display }}</span>{% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">No previous appointments yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

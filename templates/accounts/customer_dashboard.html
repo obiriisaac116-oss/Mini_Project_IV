@@ -7,6 +7,12 @@
   <a class="nav-link dash-link active" href="{% url 'accounts:customer_dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a>
 </li>
 <li class="nav-item mb-2">
+  <a class="nav-link dash-link" href="{% url 'scheduling:booking_start' %}"><i class="bi bi-calendar-plus"></i> Book appointment</a>
+</li>
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link" href="{% url 'scheduling:list' %}"><i class="bi bi-calendar-week"></i> My appointments</a>
+</li>
+<li class="nav-item mb-2">
   <a class="nav-link dash-link" href="{% url 'vehicles:list' %}"><i class="bi bi-car-front"></i> My vehicles</a>
 </li>
 {% endblock %}
@@ -28,7 +34,7 @@
     <div class="card shadow-sm h-100">
       <div class="card-body">
         <div class="text-muted small">Upcoming appointments</div>
-        <div class="fs-2 fw-bold">0</div>
+        <div class="fs-2 fw-bold">{{ upcoming_count }}</div>
       </div>
     </div>
   </div>
@@ -49,6 +55,19 @@
     </div>
   </div>
 </div>
+
+<section id="appointments" class="card shadow-sm mb-4">
+  <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-calendar-week"></i> Appointments</span>
+    <a class="btn btn-sm btn-accent" href="{% url 'scheduling:booking_start' %}">Book appointment</a>
+  </div>
+  <div class="card-body">
+    <p class="mb-0 text-muted">
+      View upcoming and previous appointments, cancel pending bookings or
+      reschedule them on the appointments page.
+    </p>
+  </div>
+</section>
 
 <section id="vehicles" class="card shadow-sm mb-4">
   <div class="card-header fw-bold d-flex justify-content-between align-items-center">

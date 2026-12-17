@@ -1,0 +1,33 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Book an appointment &mdash; AutoCare Workshop{% endblock %}
+
+{% block sidebar_links %}
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'accounts:customer_dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'scheduling:booking_start' %}"><i class="bi bi-calendar-plus"></i> Book appointment</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'scheduling:list' %}"><i class="bi bi-calendar-week"></i> My appointments</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'vehicles:list' %}"><i class="bi bi-car-front"></i> My vehicles</a></li>
+{% endblock %}
+
+{% block dashboard %}
+<h1 class="h4 fw-bold mb-3">Book an appointment</h1>
+<div class="card shadow-sm" style="max-width: 720px;">
+  <div class="card-body p-4">
+    {% if form.errors %}
+      <div class="alert alert-danger">Please correct the highlighted fields.</div>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-accent">Find available slots</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

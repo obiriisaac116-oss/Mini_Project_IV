@@ -47,7 +47,21 @@ def customer_dashboard(request):
     if request.user.role != "customer":
         messages.warning(request, "That dashboard is for customer accounts.")
         return redirect("accounts:dashboard_redirect")
-    return render(request, "accounts/customer_dashboard.html")
+    from datetime import date
+
+    from apps.scheduling.models import Appointment
+
+    customer = request.user.customer_profile
+    upcoming_count = Appointment.objects.filter(
+        vehicle__owner=customer,
+        appointment_date__gte=date.today(),
+        status__in=Appointment.HOLDING_STATUSES,
+    ).count()
+    return render(
+        request,
+        "accounts/customer_dashboard.html",
+        {"upcoming_count": upcoming_count},
+    )
 
 
 @login_required
