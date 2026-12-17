@@ -68,6 +68,12 @@ def respond_quotation(quotation, accepted):
                         else Quotation.STATUS_DECLINED)
     quotation.responded_at = timezone.now()
     quotation.save(update_fields=["status", "responded_at"])
+    if accepted:
+        # Keep the job card's labour cost aligned with what the customer
+        # approved, so the final invoice reflects the accepted quotation.
+        job_card = quotation.job_card
+        job_card.labour_cost = quotation.labour_cost
+        job_card.save(update_fields=["labour_cost", "updated_at"])
     return quotation, None
 
 
