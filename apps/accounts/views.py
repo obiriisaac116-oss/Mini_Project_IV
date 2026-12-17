@@ -51,6 +51,7 @@ def customer_dashboard(request):
 
     from apps.scheduling.models import Appointment
     from apps.quotations.models import Quotation
+    from apps.billing.models import Invoice
 
     customer = request.user.customer_profile
     upcoming_count = Appointment.objects.filter(
@@ -62,11 +63,17 @@ def customer_dashboard(request):
         job_card__appointment__vehicle__owner=customer,
         status=Quotation.STATUS_AWAITING_CUSTOMER,
     ).count()
+    unpaid_invoices = sum(
+        1 for invoice in Invoice.objects
+        .filter(job_card__appointment__vehicle__owner=customer)
+        if invoice.payment_state != "paid"
+    )
     return render(
         request,
         "accounts/customer_dashboard.html",
         {"upcoming_count": upcoming_count,
-         "open_quotations": open_quotations},
+         "open_quotations": open_quotations,
+         "unpaid_invoices": unpaid_invoices},
     )
 
 

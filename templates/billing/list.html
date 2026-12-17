@@ -1,0 +1,77 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}My invoices &mdash; AutoCare Workshop{% endblock %}
+
+{% block sidebar_links %}
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'accounts:customer_dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'scheduling:booking_start' %}"><i class="bi bi-calendar-plus"></i> Book appointment</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'scheduling:list' %}"><i class="bi bi-calendar-week"></i> My appointments</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'quotations:list' %}"><i class="bi bi-file-earmark-text"></i> My quotations</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link active" href="{% url 'billing:list' %}"><i class="bi bi-receipt"></i> My invoices</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'vehicles:list' %}"><i class="bi bi-car-front"></i> My vehicles</a></li>
+{% endblock %}
+
+{% block dashboard %}
+<h1 class="h4 fw-bold mb-3">My invoices and payments</h1>
+
+{% if invoices %}
+{% for invoice in invoices %}
+<section class="card shadow-sm mb-4">
+  <div class="card-header fw-bold d-flex flex-wrap justify-content-between gap-2">
+    <span><i class="bi bi-receipt"></i> {{ invoice.invoice_number }} &mdash; {{ invoice.job_card.appointment.vehicle }}</span>
+    <span>
+      {% if invoice.payment_state == 'paid' %}<span class="badge bg-success">Paid</span>
+      {% elif invoice.payment_state == 'partial' %}<span class="badge bg-warning text-dark">Partially paid</span>
+      {% else %}<span class="badge bg-danger">Unpaid</span>{% endif %}
+    </span>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <table class="table table-sm table-striped mb-0">
+          <tr><th>Service</th><td>{{ invoice.job_card.appointment.service }}</td></tr>
+          <tr><th>Generated</th><td>{{ invoice.generated_at }}</td></tr>
+          <tr><th>Labour cost</th><td>{{ invoice.labour_cost }}</td></tr>
+          <tr><th>Parts cost</th><td>{{ invoice.parts_cost }}</td></tr>
+          <tr><th>Total amount</th><td class="fw-bold">{{ invoice.total }}</td></tr>
+          <tr><th>Amount paid</th><td>{{ invoice.amount_paid }}</td></tr>
+          <tr><th>Outstanding balance</th><td class="fw-bold">{{ invoice.balance }}</td></tr>
+        </table>
+      </div>
+      <div class="col-lg-6">
+        <p class="fw-bold mb-2">Payments</p>
+        {% if invoice.payments.all %}
+        <table class="table table-sm table-striped mb-3">
+          <thead><tr><th>Receipt</th><th>Amount</th><th>Method</th><th>Reference</th><th></th></tr></thead>
+          <tbody>
+            {% for payment in invoice.payments.all %}
+            <tr>
+              <td>{{ payment.receipt_number }}</td>
+              <td>{{ payment.amount }}</td>
+              <td>{{ payment.get_method_display }}</td>
+              <td>{{ payment.transaction_reference|default:"&mdash;" }}</td>
+              <td><a class="btn btn-sm btn-outline-dark" target="_blank"
+                     href="{% url 'billing:receipt_pdf' payment.pk %}">Receipt PDF</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">No payments recorded yet. Pay at the workshop by cash or mobile money.</p>
+        {% endif %}
+        <a class="btn btn-accent btn-sm" target="_blank"
+           href="{% url 'billing:invoice_pdf' invoice.pk %}">
+          <i class="bi bi-file-earmark-pdf"></i> Invoice PDF
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endfor %}
+{% else %}
+<div class="alert alert-info">
+  No invoices yet. Invoices appear here once your completed repairs are
+  invoiced by the workshop.
+</div>
+{% endif %}
+{% endblock %}

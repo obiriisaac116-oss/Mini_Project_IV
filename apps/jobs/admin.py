@@ -61,11 +61,29 @@ class JobCardAdmin(admin.ModelAdmin):
     list_filter = ("status",)
     search_fields = ("appointment__vehicle__plate_number",)
     readonly_fields = ("created_at", "updated_at")
+    actions = ("generate_final_invoices",)
 
     @admin.display(description="Active mechanic")
     def active_mechanic(self, obj):
         assignment = obj.active_mechanic
         return assignment.mechanic if assignment else "-"
+
+    @admin.action(description="Generate final invoices for finished jobs")
+    def generate_final_invoices(self, request, queryset):
+        from apps.billing import services as billing_services
+
+        generated, skipped = 0, []
+        for job_card in queryset:
+            invoice, error = billing_services.generate_invoice(
+                job_card, generated_by=request.user)
+            if invoice is not None and not error:
+                generated += 1
+            elif error:
+                skipped.append(f"#{job_card.pk}: {error}")
+        summary = f"{generated} invoice(s) generated."
+        if skipped:
+            summary += " Skipped - " + "; ".join(skipped[:5])
+        self.message_user(request, summary, messages.SUCCESS)
 
     def save_model(self, request, obj, form, change):
         note = form.cleaned_data.get("status_change_note", "")

@@ -17,6 +17,7 @@ urlpatterns = [
     path("dashboard/jobs/", include("apps.jobs.urls")),  # mechanic zone
     path("dashboard/quotations/", include("apps.quotations.urls")),
     path("dashboard/", include("apps.inventory.urls")),  # parts usage
+    path("dashboard/billing/", include("apps.billing.urls")),
 ]
 
 if settings.DEBUG:
