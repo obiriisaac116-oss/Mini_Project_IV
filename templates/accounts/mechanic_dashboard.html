@@ -1,0 +1,23 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Mechanic dashboard &mdash; AutoCare Workshop{% endblock %}
+
+{% block sidebar_links %}
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link" href="#jobs"><i class="bi bi-wrench-adjustable"></i> My assigned jobs</a>
+</li>
+{% endblock %}
+
+{% block dashboard %}
+<h1 class="h4 fw-bold mb-1">Welcome back, {{ user.get_full_name|default:user.username }}</h1>
+<p class="text-muted">Mechanic dashboard</p>
+
+<section id="jobs" class="card shadow-sm">
+  <div class="card-header fw-bold"><i class="bi bi-wrench-adjustable"></i> My assigned jobs</div>
+  <div class="card-body text-muted">
+    Job cards assigned to you, vehicle inspections, quotations, repair
+    progress updates and spare-parts usage appear here in their upcoming
+    development stages.
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+# Secrets: never commit credentials or secret keys.
+.env
+
+# Python virtual environment.
+.venv/
+
+# Python bytecode and packaging.
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Local databases.
+db.sqlite3
+
+# Generated media and collectstatic output.
+media/
+staticfiles/
+
+# Editors and OS noise.
+.vscode/
+.idea/
+.DS_Store

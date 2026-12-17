@@ -1,0 +1,26 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Administrator dashboard &mdash; AutoCare Workshop{% endblock %}
+
+{% block sidebar_links %}
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link" href="#management"><i class="bi bi-sliders"></i> Workshop management</a>
+</li>
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link" href="/admin/"><i class="bi bi-gear"></i> Django admin site</a>
+</li>
+{% endblock %}
+
+{% block dashboard %}
+<h1 class="h4 fw-bold mb-1">Welcome back, {{ user.get_full_name|default:user.username }}</h1>
+<p class="text-muted">Administrator dashboard</p>
+
+<section id="management" class="card shadow-sm">
+  <div class="card-header fw-bold"><i class="bi bi-sliders"></i> Workshop management</div>
+  <div class="card-body text-muted">
+    Appointment statistics, revenue analytics, customer and mechanic
+    management, inventory and reports appear here in their upcoming
+    development stages.
+  </div>
+</section>
+{% endblock %}

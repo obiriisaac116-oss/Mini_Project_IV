@@ -1,0 +1,61 @@
+/* AutoCare Workshop theme: automotive navy with an orange accent. */
+
+:root {
+  --automotive-navy: #12263f;
+  --automotive-navy-2: #1b3350;
+  --automotive-orange: #f28c28;
+}
+
+.bg-automotive {
+  background: linear-gradient(100deg, var(--automotive-navy), var(--automotive-navy-2));
+}
+
+.bg-sidebar {
+  background: var(--automotive-navy);
+}
+
+.btn-accent {
+  background-color: var(--automotive-orange);
+  color: #ffffff;
+  border-color: var(--automotive-orange);
+}
+
+.btn-accent:hover,
+.btn-accent:focus {
+  background-color: #d97715;
+  border-color: #d97715;
+  color: #ffffff;
+}
+
+.text-automotive {
+  color: var(--automotive-orange);
+}
+
+.hero {
+  background: linear-gradient(105deg, var(--automotive-navy), var(--automotive-navy-2)),
+}
+
+.hero {
+  background-color: var(--automotive-navy);
+}
+
+.dash-link {
+  color: rgba(255, 255, 255, 0.8);
+  border-radius: 0.5rem;
+}
+
+.dash-link:hover,
+.dash-link.active {
+  color: #ffffff;
+  background-color: var(--automotive-navy-2);
+}
+
+.dashboard-shell {
+  min-height: 70vh;
+}
+
+/* Login and registration forms: consistent input styling. */
+.form-control:focus {
+  border-color: var(--automotive-orange);
+  box-shadow: 0 0 0 0.2rem rgba(242, 140, 40, 0.25);
+}

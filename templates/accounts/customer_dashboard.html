@@ -1,0 +1,37 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Customer dashboard &mdash; AutoCare Workshop{% endblock %}
+
+{% block sidebar_links %}
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link" href="#profile"><i class="bi bi-person"></i> My profile</a>
+</li>
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link" href="#vehicles"><i class="bi bi-car-front"></i> My vehicles</a>
+</li>
+{% endblock %}
+
+{% block dashboard %}
+<h1 class="h4 fw-bold mb-1">Welcome back, {{ user.get_full_name|default:user.username }}</h1>
+<p class="text-muted">Customer dashboard</p>
+
+<section id="profile" class="card shadow-sm mb-4">
+  <div class="card-header fw-bold"><i class="bi bi-person"></i> My profile</div>
+  <div class="card-body">
+    <table class="table table-striped mb-0">
+      <tr><th>Username</th><td>{{ user.username }}</td></tr>
+      <tr><th>Full name</th><td>{{ user.get_full_name|default:"&mdash;" }}</td></tr>
+      <tr><th>E-mail</th><td>{{ user.email }}</td></tr>
+      <tr><th>Phone</th><td>{{ user.customer_profile.phone }}</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="vehicles" class="card shadow-sm">
+  <div class="card-header fw-bold"><i class="bi bi-car-front"></i> My vehicles</div>
+  <div class="card-body text-muted">
+    Vehicle registration, appointment booking, quotations, invoices and
+    service history appear here in their upcoming development stages.
+  </div>
+</section>
+{% endblock %}
