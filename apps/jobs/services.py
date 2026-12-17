@@ -32,15 +32,10 @@ def transition_allowed(job_card, new_status):
 
 
 def quotation_accepted(job_card):
-    """Return True when the job card has an accepted quotation.
+    """True when the job card carries an accepted quotation version."""
+    from apps.quotations.services import quotation_accepted_for
 
-    Wired to the quotations app in the quotation stage; until then the
-    gate stays closed for mechanics (administrators can still manage the
-    job card), which keeps the workflow honest instead of pretending
-    approvals exist.
-    """
-    quotation = getattr(job_card, "accepted_quotation", None)
-    return quotation is not None
+    return quotation_accepted_for(job_card)
 
 
 def ensure_job_card(appointment):

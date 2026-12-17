@@ -1,0 +1,95 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}My quotations &mdash; AutoCare Workshop{% endblock %}
+
+{% block sidebar_links %}
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'accounts:customer_dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'scheduling:booking_start' %}"><i class="bi bi-calendar-plus"></i> Book appointment</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'scheduling:list' %}"><i class="bi bi-calendar-week"></i> My appointments</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link active" href="{% url 'quotations:list' %}"><i class="bi bi-file-earmark-text"></i> My quotations</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'vehicles:list' %}"><i class="bi bi-car-front"></i> My vehicles</a></li>
+{% endblock %}
+
+{% block dashboard %}
+<h1 class="h4 fw-bold mb-3">My quotations</h1>
+
+<section class="card shadow-sm mb-4">
+  <div class="card-header fw-bold"><i class="bi bi-hourglass-split"></i> Awaiting your response</div>
+  <div class="card-body">
+    {% if awaiting %}
+      {% for quotation in awaiting %}
+      <div class="border rounded p-3 mb-3">
+        <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+          <div>
+            <strong>Version {{ quotation.version }}</strong> &middot;
+            {{ quotation.job_card.appointment.vehicle }} &middot;
+            {{ quotation.job_card.appointment.service }}
+          </div>
+          <span class="badge bg-warning text-dark">Awaiting Customer</span>
+        </div>
+        {% if quotation.notes %}<p class="text-muted small">{{ quotation.notes }}</p>{% endif %}
+        <table class="table table-sm table-striped">
+          <thead><tr><th>Part</th><th>Qty</th><th>Quoted unit price</th><th>Line total</th></tr></thead>
+          <tbody>
+            {% for item in quotation.items.all %}
+            <tr><td>{{ item.spare_part }}</td><td>{{ item.quantity }}</td><td>{{ item.quoted_unit_price }}</td><td>{{ item.line_total }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <dl class="row mb-3">
+          <dt class="col-sm-4">Labour cost</dt><dd class="col-sm-8">{{ quotation.labour_cost }}</dd>
+          <dt class="col-sm-4">Parts cost</dt><dd class="col-sm-8">{{ quotation.parts_cost }}</dd>
+          <dt class="col-sm-4">Total</dt><dd class="col-sm-8 fw-bold">{{ quotation.total }}</dd>
+        </dl>
+        <div class="d-flex gap-2">
+          <form method="post" action="{% url 'quotations:respond' quotation.pk %}">
+            {% csrf_token %}
+            <button type="submit" name="decision" value="accept" class="btn btn-accent btn-sm"
+                    onclick="return confirm('Accept this quotation and allow repairs to begin?');">Accept</button>
+          </form>
+          <form method="post" action="{% url 'quotations:respond' quotation.pk %}">
+            {% csrf_token %}
+            <button type="submit" name="decision" value="decline" class="btn btn-outline-danger btn-sm"
+                    onclick="return confirm('Decline this quotation?');">Decline</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-muted mb-0">No quotations awaiting your response.</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card shadow-sm">
+  <div class="card-header fw-bold"><i class="bi bi-clock-history"></i> Quotation history</div>
+  <div class="card-body">
+    {% if decided %}
+    <div class="table-responsive">
+      <table class="table table-striped align-middle mb-0">
+        <thead><tr><th>Vehicle</th><th>Service</th><th>Version</th><th>Total</th><th>Status</th><th>Responded</th></tr></thead>
+        <tbody>
+          {% for quotation in decided %}
+          <tr>
+            <td>{{ quotation.job_card.appointment.vehicle }}</td>
+            <td>{{ quotation.job_card.appointment.service }}</td>
+            <td>v{{ quotation.version }}</td>
+            <td>{{ quotation.total }}</td>
+            <td>
+              {% if quotation.status == 'accepted' %}<span class="badge bg-success">Accepted</span>
+              {% elif quotation.status == 'declined' %}<span class="badge bg-danger">Declined</span>
+              {% elif quotation.status == 'superseded' %}<span class="badge bg-secondary">Superseded</span>
+              {% else %}<span class="badge bg-dark">{{ quotation.get_status_display }}</span>{% endif %}
+            </td>
+            <td>{{ quotation.responded_at|default:"&mdash;" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">No quotation history yet.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

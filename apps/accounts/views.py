@@ -50,6 +50,7 @@ def customer_dashboard(request):
     from datetime import date
 
     from apps.scheduling.models import Appointment
+    from apps.quotations.models import Quotation
 
     customer = request.user.customer_profile
     upcoming_count = Appointment.objects.filter(
@@ -57,10 +58,15 @@ def customer_dashboard(request):
         appointment_date__gte=date.today(),
         status__in=Appointment.HOLDING_STATUSES,
     ).count()
+    open_quotations = Quotation.objects.filter(
+        job_card__appointment__vehicle__owner=customer,
+        status=Quotation.STATUS_AWAITING_CUSTOMER,
+    ).count()
     return render(
         request,
         "accounts/customer_dashboard.html",
-        {"upcoming_count": upcoming_count},
+        {"upcoming_count": upcoming_count,
+         "open_quotations": open_quotations},
     )
 
 

@@ -1,0 +1,60 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Prepare quotation &mdash; AutoCare Workshop{% endblock %}
+
+{% block sidebar_links %}
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link active" href="{% url 'jobs:list' %}"><i class="bi bi-wrench-adjustable"></i> My jobs</a>
+</li>
+{% endblock %}
+
+{% block dashboard %}
+<h1 class="h4 fw-bold mb-3">Prepare quotation: {{ job_card.vehicle }}</h1>
+<p class="text-muted">
+  Labour cost and proposed spare parts. Unit prices are snapshotted from
+  current stock records when you save; revising later creates a new
+  version and supersedes the previous one.
+</p>
+<div class="card shadow-sm" style="max-width: 860px;">
+  <div class="card-body p-4">
+    {% if details.errors or formset.non_form_errors %}
+      <div class="alert alert-danger">Please correct the highlighted fields.</div>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ details.labour_cost.id_for_label }}">{{ details.labour_cost.label }}</label>
+        {{ details.labour_cost }}
+        {% for error in details.labour_cost.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="{{ details.notes.id_for_label }}">{{ details.notes.label }}</label>
+        {{ details.notes }}
+      </div>
+      {{ formset.management_form }}
+      <table class="table align-middle">
+        <thead><tr><th>Spare part</th><th style="width: 140px;">Quantity</th></tr></thead>
+        <tbody>
+          {% for form in formset %}
+          <tr>
+            <td>
+              {{ form.spare_part }}
+              {% for error in form.spare_part.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </td>
+            <td>
+              {{ form.quantity }}
+              {% for error in form.quantity.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% for error in formset.non_form_errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-accent">Save quotation</button>
+        <a class="btn btn-outline-dark" href="{% url 'jobs:detail' job_card.pk %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

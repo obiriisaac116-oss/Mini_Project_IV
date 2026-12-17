@@ -13,6 +13,9 @@
   <a class="nav-link dash-link" href="{% url 'scheduling:list' %}"><i class="bi bi-calendar-week"></i> My appointments</a>
 </li>
 <li class="nav-item mb-2">
+  <a class="nav-link dash-link" href="{% url 'quotations:list' %}"><i class="bi bi-file-earmark-text"></i> My quotations</a>
+</li>
+<li class="nav-item mb-2">
   <a class="nav-link dash-link" href="{% url 'vehicles:list' %}"><i class="bi bi-car-front"></i> My vehicles</a>
 </li>
 {% endblock %}
@@ -42,7 +45,7 @@
     <div class="card shadow-sm h-100">
       <div class="card-body">
         <div class="text-muted small">Open quotations</div>
-        <div class="fs-2 fw-bold">0</div>
+        <div class="fs-2 fw-bold">{{ open_quotations }}</div>
       </div>
     </div>
   </div>
