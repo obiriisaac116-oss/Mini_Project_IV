@@ -1,0 +1,71 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Parts used &mdash; AutoCare Workshop{% endblock %}
+
+{% block sidebar_links %}
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link active" href="{% url 'jobs:list' %}"><i class="bi bi-wrench-adjustable"></i> My jobs</a>
+</li>
+{% endblock %}
+
+{% block dashboard %}
+<h1 class="h4 fw-bold mb-3">Parts used: {{ job_card.vehicle }}</h1>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold"><i class="bi bi-plus-circle"></i> Record a spare part</div>
+      <div class="card-body p-4">
+        <p class="small text-muted">
+          Recording a part consumes workshop stock immediately and keeps
+          the catalogue price at the moment of use.
+        </p>
+        {% if form.errors %}
+          <div class="alert alert-danger">Please correct the highlighted fields.</div>
+        {% endif %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+          {% endfor %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-accent">Record part usage</button>
+            <a class="btn btn-outline-dark" href="{% url 'jobs:detail' job_card.pk %}">Back to job</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold"><i class="bi bi-box-seam"></i> Parts recorded on this job</div>
+      <div class="card-body">
+        {% if rows %}
+        <div class="table-responsive">
+          <table class="table table-striped align-middle mb-0">
+            <thead><tr><th>Part</th><th>Qty</th><th>Unit price at use</th><th>Line total</th><th>Recorded by</th></tr></thead>
+            <tbody>
+              {% for row in rows %}
+              <tr>
+                <td>{{ row.spare_part }}</td>
+                <td>{{ row.quantity }}</td>
+                <td>{{ row.unit_price_at_use }}</td>
+                <td>{{ row.line_total }}</td>
+                <td>{{ row.recorded_by }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No parts recorded on this job yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

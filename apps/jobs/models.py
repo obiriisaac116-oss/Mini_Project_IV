@@ -114,6 +114,13 @@ class JobCard(models.Model):
             .first()
         )
 
+    @property
+    def parts_cost(self):
+        """Cost of spare parts actually used on this repair."""
+        from apps.inventory.services import parts_cost_for
+
+        return parts_cost_for(self)
+
 
 class JobUpdate(models.Model):
     job_card = models.ForeignKey(

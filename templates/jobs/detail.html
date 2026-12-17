@@ -34,6 +34,7 @@
           <dt class="col-sm-4">Recommended repairs</dt><dd class="col-sm-8">{{ job_card.recommended_repairs|default:"&mdash;" }}</dd>
           <dt class="col-sm-4">Repair description</dt><dd class="col-sm-8">{{ job_card.repair_description|default:"&mdash;" }}</dd>
           <dt class="col-sm-4">Labour cost</dt><dd class="col-sm-8">{{ job_card.labour_cost }}</dd>
+          <dt class="col-sm-4">Parts used cost</dt><dd class="col-sm-8">{{ job_card.parts_cost }}</dd>
         </dl>
       </div>
     </section>
@@ -67,8 +68,9 @@
       {% elif job_card.status == 'inspection_completed' or job_card.status == 'awaiting_customer_approval' %}
         <a class="btn btn-accent" href="{% url 'quotations:prepare' job_card.pk %}">Prepare / revise quotation</a>
         <a class="btn btn-outline-dark" href="{% url 'jobs:progress' job_card.pk %}">Update repair progress</a>
-      {% elif job_card.status != 'ready_for_collection' %}
-        <a class="btn btn-accent" href="{% url 'jobs:progress' job_card.pk %}">Update repair progress</a>
+      {% else %}
+        <a class="btn btn-accent" href="{% url 'inventory:parts' job_card.pk %}">Record parts used</a>
+        <a class="btn btn-outline-dark" href="{% url 'jobs:progress' job_card.pk %}">Update repair progress</a>
       {% endif %}
       <a class="btn btn-outline-dark" href="{% url 'jobs:list' %}">Back to my jobs</a>
     </div>
