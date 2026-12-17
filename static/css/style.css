@@ -32,11 +32,7 @@
 }
 
 .hero {
-  background: linear-gradient(105deg, var(--automotive-navy), var(--automotive-navy-2)),
-}
-
-.hero {
-  background-color: var(--automotive-navy);
+  background: linear-gradient(105deg, var(--automotive-navy), var(--automotive-navy-2));
 }
 
 .dash-link {
