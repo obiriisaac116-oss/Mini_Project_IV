@@ -4,10 +4,10 @@
 
 {% block sidebar_links %}
 <li class="nav-item mb-2">
-  <a class="nav-link dash-link" href="#profile"><i class="bi bi-person"></i> My profile</a>
+  <a class="nav-link dash-link active" href="{% url 'accounts:customer_dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a>
 </li>
 <li class="nav-item mb-2">
-  <a class="nav-link dash-link" href="#vehicles"><i class="bi bi-car-front"></i> My vehicles</a>
+  <a class="nav-link dash-link" href="{% url 'vehicles:list' %}"><i class="bi bi-car-front"></i> My vehicles</a>
 </li>
 {% endblock %}
 
@@ -15,7 +15,73 @@
 <h1 class="h4 fw-bold mb-1">Welcome back, {{ user.get_full_name|default:user.username }}</h1>
 <p class="text-muted">Customer dashboard</p>
 
-<section id="profile" class="card shadow-sm mb-4">
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Registered vehicles</div>
+        <div class="fs-2 fw-bold">{{ user.customer_profile.vehicles.count }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Upcoming appointments</div>
+        <div class="fs-2 fw-bold">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Open quotations</div>
+        <div class="fs-2 fw-bold">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="card shadow-sm h-100">
+      <div class="card-body">
+        <div class="text-muted small">Unpaid invoices</div>
+        <div class="fs-2 fw-bold">0</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="vehicles" class="card shadow-sm mb-4">
+  <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-car-front"></i> My vehicles</span>
+    <a class="btn btn-sm btn-accent" href="{% url 'vehicles:list' %}">Manage vehicles</a>
+  </div>
+  <div class="card-body">
+    {% if user.customer_profile.vehicles.all %}
+    <div class="table-responsive">
+      <table class="table table-striped mb-0">
+        <thead><tr><th>Plate</th><th>Make</th><th>Model</th><th>Year</th><th>Colour</th></tr></thead>
+        <tbody>
+          {% for vehicle in user.customer_profile.vehicles.all %}
+          <tr>
+            <td class="fw-bold">{{ vehicle.plate_number }}</td>
+            <td>{{ vehicle.make }}</td>
+            <td>{{ vehicle.model }}</td>
+            <td>{{ vehicle.year }}</td>
+            <td>{{ vehicle.colour }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="mb-0 text-muted">
+      No vehicles registered yet. Add one to start booking appointments.
+    </p>
+    {% endif %}
+  </div>
+</section>
+
+<section id="profile" class="card shadow-sm">
   <div class="card-header fw-bold"><i class="bi bi-person"></i> My profile</div>
   <div class="card-body">
     <table class="table table-striped mb-0">
@@ -24,14 +90,6 @@
       <tr><th>E-mail</th><td>{{ user.email }}</td></tr>
       <tr><th>Phone</th><td>{{ user.customer_profile.phone }}</td></tr>
     </table>
-  </div>
-</section>
-
-<section id="vehicles" class="card shadow-sm">
-  <div class="card-header fw-bold"><i class="bi bi-car-front"></i> My vehicles</div>
-  <div class="card-body text-muted">
-    Vehicle registration, appointment booking, quotations, invoices and
-    service history appear here in their upcoming development stages.
   </div>
 </section>
 {% endblock %}

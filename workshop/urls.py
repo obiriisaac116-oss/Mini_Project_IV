@@ -11,6 +11,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", account_views.home, name="home"),  # global, unnamespaced
     path("", include("apps.accounts.urls")),  # auth + role dashboards
+    path("services/", include("apps.services.urls")),  # public catalogue
+    path("dashboard/vehicles/", include("apps.vehicles.urls")),  # customer CRUD
 ]
 
 if settings.DEBUG:

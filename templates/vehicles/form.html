@@ -1,0 +1,38 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}{{ heading }} &mdash; AutoCare Workshop{% endblock %}
+
+{% block sidebar_links %}
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link" href="{% url 'accounts:customer_dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a>
+</li>
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link active" href="{% url 'vehicles:list' %}"><i class="bi bi-car-front"></i> My vehicles</a>
+</li>
+{% endblock %}
+
+{% block dashboard %}
+<h1 class="h4 fw-bold mb-3">{{ heading }}</h1>
+<div class="card shadow-sm" style="max-width: 640px;">
+  <div class="card-body p-4">
+    {% if form.errors %}
+      <div class="alert alert-danger">Please correct the highlighted fields.</div>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-accent">Save vehicle</button>
+        <a class="btn btn-outline-dark" href="{% url 'vehicles:list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

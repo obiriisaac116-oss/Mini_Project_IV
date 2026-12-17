@@ -1,0 +1,66 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}My vehicles &mdash; AutoCare Workshop{% endblock %}
+
+{% block sidebar_links %}
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link" href="{% url 'accounts:customer_dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a>
+</li>
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link active" href="{% url 'vehicles:list' %}"><i class="bi bi-car-front"></i> My vehicles</a>
+</li>
+{% endblock %}
+
+{% block dashboard %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 fw-bold mb-0">My vehicles</h1>
+  <a class="btn btn-accent" href="{% url 'vehicles:create' %}">
+    <i class="bi bi-plus-lg"></i> Register a vehicle
+  </a>
+</div>
+
+{% if vehicles %}
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead class="table-dark">
+      <tr>
+        <th scope="col">Plate</th>
+        <th scope="col">Make</th>
+        <th scope="col">Model</th>
+        <th scope="col">Year</th>
+        <th scope="col">Colour</th>
+        <th scope="col" class="text-end">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for vehicle in vehicles %}
+      <tr>
+        <td class="fw-bold">{{ vehicle.plate_number }}</td>
+        <td>{{ vehicle.make }}</td>
+        <td>{{ vehicle.model }}</td>
+        <td>{{ vehicle.year }}</td>
+        <td>{{ vehicle.colour }}</td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-dark" href="{% url 'vehicles:edit' vehicle.pk %}">
+            Edit
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="text-muted small mb-0">
+  Service history and appointment booking for each vehicle arrive in the
+  next development stages.
+</p>
+{% else %}
+<div class="alert alert-info">
+  You have no registered vehicles yet. Add your first vehicle to be able
+  to book appointments.
+  <div class="mt-2">
+    <a class="btn btn-accent btn-sm" href="{% url 'vehicles:create' %}">Register a vehicle</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
