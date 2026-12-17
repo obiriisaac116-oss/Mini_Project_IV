@@ -134,4 +134,7 @@ class JobUpdate(models.Model):
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"{self.job_card}: {self.get_new_status_display() if self.new_status else 'note'}"
+        status = dict(JobCard.STATUS_CHOICES).get(
+            self.new_status, self.new_status or "note"
+        )
+        return f"{self.job_card}: {status}"
