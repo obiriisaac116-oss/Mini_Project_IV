@@ -52,46 +52,38 @@ class AppointmentAdmin(admin.ModelAdmin):
 
     @admin.action(description="Approve selected appointments")
     def approve_selected(self, request, queryset):
-        from apps.jobs.services import ensure_job_card
+        from apps.scheduling import services
 
-        approved = 0
-        for appointment in queryset.filter(status=Appointment.STATUS_PENDING):
-            with transaction.atomic():
-                appointment.status = Appointment.STATUS_APPROVED
-                appointment.save(update_fields=["status", "updated_at"])
-                AppointmentHistory.objects.create(
-                    appointment=appointment,
-                    action="approved",
-                    previous_status=Appointment.STATUS_PENDING,
-                    new_status=Appointment.STATUS_APPROVED,
-                    reason="Approved by administrator.",
-                    changed_by=request.user,
-                )
-                ensure_job_card(appointment)
-            approved += 1
-        self.message_user(
-            request, f"{approved} appointment(s) approved.", messages.SUCCESS
-        )
+        approved, skipped = 0, []
+        for appointment in queryset:
+            _, error = services.approve_appointment(
+                appointment, request.user)
+            if error:
+                skipped.append(f"#{appointment.pk}: {error}")
+            else:
+                approved += 1
+        summary = f"{approved} appointment(s) approved."
+        if skipped:
+            summary += " Skipped - " + "; ".join(skipped[:5])
+        self.message_user(request, summary, messages.SUCCESS)
 
     @admin.action(description="Reject selected appointments")
     def reject_selected(self, request, queryset):
-        rejected = 0
-        for appointment in queryset.filter(status=Appointment.STATUS_PENDING):
-            with transaction.atomic():
-                appointment.status = Appointment.STATUS_REJECTED
-                appointment.save(update_fields=["status", "updated_at"])
-                AppointmentHistory.objects.create(
-                    appointment=appointment,
-                    action="rejected",
-                    previous_status=Appointment.STATUS_PENDING,
-                    new_status=Appointment.STATUS_REJECTED,
-                    reason=appointment.admin_notes or "Rejected by administrator.",
-                    changed_by=request.user,
-                )
-            rejected += 1
-        self.message_user(
-            request, f"{rejected} appointment(s) rejected.", messages.WARNING
-        )
+        from apps.scheduling import services
+
+        rejected, skipped = 0, []
+        for appointment in queryset:
+            _, error = services.reject_appointment(
+                appointment, request.user,
+                reason=appointment.admin_notes or "")
+            if error:
+                skipped.append(f"#{appointment.pk}: {error}")
+            else:
+                rejected += 1
+        summary = f"{rejected} appointment(s) rejected."
+        if skipped:
+            summary += " Skipped - " + "; ".join(skipped[:5])
+        self.message_user(request, summary, messages.WARNING)
 
     def save_model(self, request, obj, form, change):
         from apps.jobs.services import ensure_job_card

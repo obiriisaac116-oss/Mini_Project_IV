@@ -21,6 +21,13 @@
           <dd class="col-6 text-end">{{ service.base_price }}</dd>
           <dt class="col-6 text-muted">Typical time</dt>
           <dd class="col-6 text-end">{{ service.duration_minutes }} min</dd>
+          {% if service.review_count %}
+          <dt class="col-6 text-muted">Customer rating</dt>
+          <dd class="col-6 text-end">
+            <span class="text-automotive">{{ service.avg_rating|floatformat:1 }}</span>/5
+            ({{ service.review_count }} review{{ service.review_count|pluralize }})
+          </dd>
+          {% endif %}
         </dl>
         <a class="btn btn-outline-dark" href="{{ service.get_absolute_url }}">
           View details

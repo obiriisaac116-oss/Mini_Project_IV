@@ -1,0 +1,36 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}My reviews &mdash; AutoCare Workshop{% endblock %}
+
+{% block sidebar_links %}
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link active" href="{% url 'reviews:list' %}"><i class="bi bi-star"></i> My reviews</a>
+</li>
+{% endblock %}
+
+{% block dashboard %}
+<h1 class="h4 fw-bold mb-3">My service reviews</h1>
+{% if reviews %}
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead><tr><th>Vehicle</th><th>Service</th><th>Rating</th><th>Comment</th><th>Submitted</th></tr></thead>
+    <tbody>
+      {% for review in reviews %}
+      <tr>
+        <td>{{ review.job_card.appointment.vehicle }}</td>
+        <td>{{ review.job_card.appointment.service }}</td>
+        <td><span class="text-automotive">{{ review.stars }}</span> ({{ review.rating }}/5)</td>
+        <td>{{ review.comment|default:"&mdash;" }}</td>
+        <td>{{ review.created_at }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+  No reviews yet. After a completed repair you can rate the service from
+  your appointment history.
+</div>
+{% endif %}
+{% endblock %}

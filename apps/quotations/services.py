@@ -40,6 +40,12 @@ def create_quotation(job_card, prepared_by, labour_cost, items, notes=""):
                 quantity=quantity,
                 quoted_unit_price=spare_part.unit_price,
             )
+    from apps.notifications.services import notify_role
+
+    notify_role("Administrators", "Quotation pending review",
+                f"Quotation version {version} for job card "
+                f"#{job_card.pk} awaits administrator review.",
+                "/admin/quotations/quotation/")
     return quotation
 
 
@@ -57,6 +63,14 @@ def review_quotation(quotation, reviewed_by, approve, note=""):
         quotation.notes = (quotation.notes + "\n" + note).strip()
     quotation.save(update_fields=["status", "reviewed_by", "reviewed_at",
                                    "notes"])
+    from apps.notifications.services import notify
+
+    job_card = quotation.job_card
+    if approve:
+        notify(job_card.customer.user, "Quotation available",
+               f"Quotation version {quotation.version} totalling "
+               f"{quotation.total} is waiting for your decision.",
+               "/dashboard/quotations/")
     return quotation, None
 
 
@@ -74,6 +88,15 @@ def respond_quotation(quotation, accepted):
         job_card = quotation.job_card
         job_card.labour_cost = quotation.labour_cost
         job_card.save(update_fields=["labour_cost", "updated_at"])
+    from apps.notifications.services import (notify_active_mechanic,
+                                              notify_role)
+
+    job_card = quotation.job_card
+    outcome = ("accepted" if accepted else "declined")
+    message = (f"The customer {outcome} quotation version "
+               f"{quotation.version} (total {quotation.total}).")
+    notify_role("Administrators", f"Quotation {outcome}", message)
+    notify_active_mechanic(job_card, f"Quotation {outcome}", message)
     return quotation, None
 
 

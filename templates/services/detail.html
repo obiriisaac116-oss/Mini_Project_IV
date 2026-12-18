@@ -18,6 +18,13 @@
       <dd class="col-sm-9">{{ service.base_price }}</dd>
       <dt class="col-sm-3">Typical workshop time</dt>
       <dd class="col-sm-9">{{ service.duration_minutes }} minutes</dd>
+      {% if service.review_count %}
+      <dt class="col-sm-3">Customer rating</dt>
+      <dd class="col-sm-9">
+        <span class="text-automotive">{{ service.avg_rating|floatformat:1 }}</span>/5
+        from {{ service.review_count }} review{{ service.review_count|pluralize }}
+      </dd>
+      {% endif %}
     </dl>
     <p class="small text-muted mb-4">
       Repair work is priced individually: after inspecting your vehicle our

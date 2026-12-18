@@ -49,6 +49,12 @@ def generate_invoice(job_card, generated_by):
     except IntegrityError:
         return (getattr(job_card, "invoice", None),
                 "The invoice was created moments earlier.")
+    from apps.notifications.services import notify
+
+    notify(invoice.customer.user, "Invoice generated",
+           f"Invoice {invoice.invoice_number} for {invoice.total} has "
+           "been issued for your completed repair.",
+           "/dashboard/billing/")
     return invoice, None
 
 
@@ -69,7 +75,7 @@ def record_payment(invoice, amount, method, received_by,
                     f"Outstanding balance is {outstanding}; "
                     f"recording {amount} would overpay the invoice."
                 )
-            return Payment.objects.create(
+            row = Payment.objects.create(
                 invoice=locked,
                 amount=amount,
                 method=method,
@@ -81,3 +87,12 @@ def record_payment(invoice, amount, method, received_by,
     except IntegrityError as error:
         raise BillingError("Payment could not be recorded; please retry."
                            ) from error
+    from apps.notifications.services import notify
+
+    notify(invoice.customer.user, "Payment recorded",
+           f"Payment of {amount} received by "
+           f"{dict(Payment.METHOD_CHOICES)[method]}; receipt "
+           f"{row.receipt_number}. Outstanding balance now "
+           f"{Invoice.objects.get(pk=invoice.pk).balance}.",
+           "/dashboard/billing/")
+    return row

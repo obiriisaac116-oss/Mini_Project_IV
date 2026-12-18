@@ -18,6 +18,8 @@ urlpatterns = [
     path("dashboard/quotations/", include("apps.quotations.urls")),
     path("dashboard/", include("apps.inventory.urls")),  # parts usage
     path("dashboard/billing/", include("apps.billing.urls")),
+    path("dashboard/notifications/", include("apps.notifications.urls")),
+    path("dashboard/reviews/", include("apps.reviews.urls")),
 ]
 
 if settings.DEBUG:

@@ -60,11 +60,23 @@ def assign_mechanic(appointment, mechanic, assigned_by=None):
             previous.unassigned_at = now
             previous.save(update_fields=["is_active", "unassigned_at"])
         ensure_job_card(appointment)
-        return MechanicAssignment.objects.create(
+        assignment = MechanicAssignment.objects.create(
             appointment=appointment,
             mechanic=mechanic,
             assigned_by=assigned_by,
         )
+    from apps.notifications.services import notify
+
+    notify(mechanic, "New job assigned",
+           f"You have been assigned the repair job for "
+           f"{appointment.vehicle} ({appointment.service}) on "
+           f"{appointment.appointment_date}.",
+           "/dashboard/jobs/")
+    notify(appointment.owner.user, "Mechanic assigned",
+           f"{mechanic.get_full_name() or mechanic.username} has been "
+           f"assigned to your appointment for {appointment.vehicle}.",
+           "/dashboard/")
+    return assignment
 
 
 def update_job_status(job_card, new_status, updated_by, description,
@@ -111,4 +123,16 @@ def update_job_status(job_card, new_status, updated_by, description,
                     reason="Repair work completed by the workshop.",
                     changed_by=updated_by,
                 )
+    from apps.notifications.services import notify_customer
+
+    special = {
+        JobCard.STATUS_READY: "Vehicle ready for collection",
+        JobCard.STATUS_COMPLETED: "Repair completed",
+    }
+    title = special.get(new_status, "Repair progress update")
+    message = (f"Repair for {job_card.vehicle} moved from "
+               f"{job_card.get_status_display()} to "
+               f"{dict(JobCard.STATUS_CHOICES)[new_status]}. "
+               f"{description}")
+    notify_customer(job_card, title, message, "/dashboard/")
     return job_card, None

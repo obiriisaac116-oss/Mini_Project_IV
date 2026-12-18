@@ -1,0 +1,50 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Notifications &mdash; AutoCare Workshop{% endblock %}
+
+{% block sidebar_links %}
+<li class="nav-item mb-2">
+  <a class="nav-link dash-link active" href="{% url 'notifications:list' %}"><i class="bi bi-bell"></i> Notifications</a>
+</li>
+{% endblock %}
+
+{% block dashboard %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 fw-bold mb-0">Notifications <span class="badge bg-secondary">{{ unread }} unread</span></h1>
+  {% if unread %}
+  <form method="post" action="{% url 'notifications:mark_all_read' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline-dark btn-sm">Mark all as read</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if notifications %}
+<div class="list-group">
+  {% for notification in notifications %}
+  <div class="list-group-item {% if not notification.is_read %}list-group-item-warning{% endif %}">
+    <div class="d-flex w-100 justify-content-between">
+      <h2 class="h6 mb-1 fw-bold">{{ notification.title }}
+        {% if not notification.is_read %}<span class="badge bg-dark">New</span>{% endif %}
+      </h2>
+      <small class="text-muted">{{ notification.created_at }}</small>
+    </div>
+    <p class="mb-2">{{ notification.message }}</p>
+    <div class="d-flex gap-2">
+      {% if notification.link %}
+        <a class="btn btn-sm btn-outline-dark" href="{{ notification.link }}">Open related page</a>
+      {% endif %}
+      {% if not notification.is_read %}
+      <form method="post" action="{% url 'notifications:mark_read' notification.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-accent">Mark as read</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">No notifications yet.</div>
+{% endif %}
+{% endblock %}
