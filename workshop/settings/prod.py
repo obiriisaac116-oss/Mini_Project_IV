@@ -1,7 +1,8 @@
-"""Production settings for AutoCare Workshop on Fly.io.
+"""Production settings for AutoCare Workshop.
 
-All sensitive values come from environment variables injected by Fly.io.
-Never commit secrets — this file contains no credentials.
+Works on both Render and Fly.io — any platform that injects
+DATABASE_URL and DJANGO_SECRET_KEY as environment variables.
+All sensitive values come from the platform; nothing is hardcoded here.
 """
 
 import os
@@ -22,7 +23,9 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
-# Fly.io always terminates TLS before the app sees the request.
+# Also allow the internal Render/Fly health-check IPs
+ALLOWED_HOSTS += ["0.0.0.0", "127.0.0.1", "localhost"]
+
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
@@ -31,9 +34,9 @@ CSRF_TRUSTED_ORIGINS = [
 
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
+# Both Render and Fly.io terminate TLS before the request reaches the app.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-SECURE_SSL_REDIRECT = False      # Fly.io handles the redirect; we must NOT
-                                  # redirect again or we get an infinite loop.
+SECURE_SSL_REDIRECT = False      # platform handles the HTTP→HTTPS redirect
 SECURE_HSTS_SECONDS = 31_536_000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
@@ -42,8 +45,7 @@ SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
 
 # ── Database ──────────────────────────────────────────────────────────────────
-# Fly.io injects DATABASE_URL automatically when a Postgres database is
-# attached to the app.  dj-database-url parses it into Django's DATABASES dict.
+# The platform injects DATABASE_URL automatically.
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 if DATABASE_URL:
@@ -57,13 +59,12 @@ if DATABASE_URL:
     }
 
 # ── Static files via WhiteNoise ───────────────────────────────────────────────
-# WhiteNoise serves static files directly from Gunicorn — no separate Nginx
-# needed on Fly.io.  It compresses and caches files automatically.
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",   # must be second
-] + [m for m in MIDDLEWARE if m != "django.middleware.security.SecurityMiddleware"]  # noqa
+] + [m for m in MIDDLEWARE  # noqa: F405
+     if m != "django.middleware.security.SecurityMiddleware"]
 
 STORAGES = {
     "default": {
@@ -88,5 +89,5 @@ EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "true").lower() == "true"
 DEFAULT_FROM_EMAIL = os.environ.get(
     "DEFAULT_FROM_EMAIL",
-    "AutoCare Workshop <no-reply@autocare-workshop.fly.dev>",
+    "AutoCare Workshop <no-reply@autocare-workshop.onrender.com>",
 )

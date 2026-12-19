@@ -1,0 +1,39 @@
+# Render Blueprint — AutoCare Workshop
+# Docs: https://docs.render.com/blueprint-spec
+
+services:
+  - type: web
+    name: autocare-workshop
+    runtime: python
+    region: frankfurt       # Frankfurt is closest available to East Africa
+    plan: free
+
+    buildCommand: |
+      pip install -r requirements.txt &&
+      python manage.py collectstatic --noinput &&
+      python manage.py migrate --noinput
+
+    startCommand: gunicorn workshop.wsgi:application --config gunicorn.conf.py
+
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: workshop.settings.prod
+      - key: DJANGO_SECRET_KEY
+        generateValue: true          # Render generates a strong random value
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      - key: DJANGO_ALLOWED_HOSTS
+        value: autocare-workshop.onrender.com
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: https://autocare-workshop.onrender.com
+      - key: DJANGO_TIME_ZONE
+        value: Africa/Kampala
+      - key: DATABASE_URL
+        fromDatabase:
+          name: autocare-workshop-db
+          property: connectionString
+
+databases:
+  - name: autocare-workshop-db
+    plan: free
+    region: frankfurt
