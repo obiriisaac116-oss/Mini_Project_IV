@@ -2,7 +2,7 @@
 # https://fly.io/docs/reference/configuration/
 
 app = "autocare-workshop"
-primary_region = "jnb"          # Johannesburg — closest to Uganda/East Africa
+primary_region = "lhr"          # London — closest available to Uganda/East Africa
 
 [build]
   # Fly.io detects Python automatically via the Procfile + requirements.txt.
