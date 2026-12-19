@@ -16,6 +16,8 @@ services:
 
     startCommand: gunicorn workshop.wsgi:application --config gunicorn.conf.py
 
+    healthCheckPath: /health/
+
     envVars:
       - key: DJANGO_SETTINGS_MODULE
         value: workshop.settings.prod

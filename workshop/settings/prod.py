@@ -1,11 +1,11 @@
 """Production settings for AutoCare Workshop.
 
-Works on both Render and Fly.io — any platform that injects
-DATABASE_URL and DJANGO_SECRET_KEY as environment variables.
-All sensitive values come from the platform; nothing is hardcoded here.
+Works on Render and any platform that injects DATABASE_URL and
+DJANGO_SECRET_KEY as environment variables.
 """
 
 import os
+import sys
 
 import dj_database_url
 
@@ -13,14 +13,20 @@ from .base import *  # noqa: F401,F403
 
 DEBUG = False
 
+# ── Startup diagnostics — print missing vars before crashing ─────────────────
+_required = ["DJANGO_SECRET_KEY", "DATABASE_URL"]
+_missing = [v for v in _required if not os.environ.get(v)]
+if _missing:
+    print(f"[prod.py] MISSING environment variables: {_missing}",
+          file=sys.stderr)
+    raise RuntimeError(
+        f"Required environment variables not set: {', '.join(_missing)}. "
+        "Add them in the Render dashboard under Environment."
+    )
+
 # ── Security ──────────────────────────────────────────────────────────────────
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
-if not SECRET_KEY:
-    raise RuntimeError(
-        "DJANGO_SECRET_KEY environment variable is not set. "
-        "Add it in the Render dashboard under Environment."
-    )
+SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 
 ALLOWED_HOSTS = [
     host.strip()

@@ -23,7 +23,7 @@ primary_region = "lhr"          # London — closest available to Uganda/East Af
     grace_period = "10s"
     interval = "30s"
     method = "GET"
-    path = "/"
+    path = "/health/"
     timeout = "10s"
 
 [[vm]]
