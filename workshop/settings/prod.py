@@ -15,7 +15,12 @@ DEBUG = False
 
 # ── Security ──────────────────────────────────────────────────────────────────
 
-SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]  # hard-fail if missing
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
+if not SECRET_KEY:
+    raise RuntimeError(
+        "DJANGO_SECRET_KEY environment variable is not set. "
+        "Add it in the Render dashboard under Environment."
+    )
 
 ALLOWED_HOSTS = [
     host.strip()
