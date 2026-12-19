@@ -1,0 +1,51 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Inventory report &mdash; AutoCare Workshop{% endblock %}
+{% block sidebar_links %}
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:appointments' %}"><i class="bi bi-calendar-week"></i> Appointments</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:financial' %}"><i class="bi bi-currency-dollar"></i> Financial</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:mechanics' %}"><i class="bi bi-wrench-adjustable"></i> Mechanics</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link active" href="{% url 'reports:inventory' %}"><i class="bi bi-box-seam"></i> Inventory</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:customers' %}"><i class="bi bi-people"></i> Customers</a></li>
+{% endblock %}
+{% block dashboard %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h4 fw-bold mb-0">Inventory report</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'reports:inventory_excel' %}"><i class="bi bi-file-earmark-spreadsheet"></i> Excel</a>
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'reports:inventory_pdf' %}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+  </div>
+</div>
+{% if low %}
+<div class="alert alert-warning"><strong>{{ low|length }} part(s) at or below minimum stock:</strong>
+  {% for p in low %} {{ p.name }} ({{ p.quantity_in_stock }} left){% if not forloop.last %},{% endif %}{% endfor %}
+</div>
+{% endif %}
+<div class="card shadow-sm mb-4">
+  <div class="card-header fw-bold">Current stock</div>
+  <div class="card-body table-responsive">
+    <table class="table table-striped mb-0">
+      <thead><tr><th>Part</th><th>Part #</th><th>Unit price</th><th>In stock</th><th>Minimum</th><th>Times used</th><th>Low stock</th></tr></thead>
+      <tbody>
+        {% for p in stock %}
+        <tr {% if p.quantity_in_stock <= p.minimum_stock %}class="table-warning"{% endif %}>
+          <td>{{ p.name }}</td><td>{{ p.part_number }}</td><td>{{ p.unit_price }}</td>
+          <td>{{ p.quantity_in_stock }}</td><td>{{ p.minimum_stock }}</td><td>{{ p.times_used }}</td>
+          <td>{% if p.quantity_in_stock <= p.minimum_stock %}<i class="bi bi-exclamation-circle text-danger"></i>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% if top %}
+<div class="card shadow-sm"><div class="card-header fw-bold">Most used spare parts</div>
+  <div class="card-body table-responsive">
+    <table class="table table-striped mb-0">
+      <thead><tr><th>Part</th><th>Part #</th><th>Times used</th></tr></thead>
+      <tbody>{% for p in top %}<tr><td>{{ p.name }}</td><td>{{ p.part_number }}</td><td>{{ p.times_used }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

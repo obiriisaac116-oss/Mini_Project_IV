@@ -1,0 +1,133 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Admin dashboard &mdash; AutoCare Workshop{% endblock %}
+
+{% block sidebar_links %}
+<li class="nav-item mb-2"><a class="nav-link dash-link active" href="{% url 'reports:dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:appointments' %}"><i class="bi bi-calendar-week"></i> Appointments</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:financial' %}"><i class="bi bi-currency-dollar"></i> Financial</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:mechanics' %}"><i class="bi bi-wrench-adjustable"></i> Mechanics</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:inventory' %}"><i class="bi bi-box-seam"></i> Inventory</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:customers' %}"><i class="bi bi-people"></i> Customers</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="/admin/"><i class="bi bi-gear"></i> Django admin</a></li>
+{% endblock %}
+
+{% block dashboard %}
+<h1 class="h4 fw-bold mb-1">Administrator dashboard</h1>
+<p class="text-muted">AutoCare Workshop &mdash; Data overview</p>
+
+<div class="row g-3 mb-4">
+  {% with c=counts %}
+  <div class="col-sm-6 col-lg-2"><div class="card shadow-sm h-100 border-0"><div class="card-body text-center"><div class="text-muted small">Total appointments</div><div class="fs-3 fw-bold">{{ c.total }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-2"><div class="card shadow-sm h-100 border-warning border-top border-3"><div class="card-body text-center"><div class="text-muted small">Pending</div><div class="fs-3 fw-bold text-warning">{{ c.pending }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-2"><div class="card shadow-sm h-100 border-primary border-top border-3"><div class="card-body text-center"><div class="text-muted small">Approved</div><div class="fs-3 fw-bold text-primary">{{ c.approved }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-2"><div class="card shadow-sm h-100 border-success border-top border-3"><div class="card-body text-center"><div class="text-muted small">Completed</div><div class="fs-3 fw-bold text-success">{{ c.completed }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-2"><div class="card shadow-sm h-100 border-secondary border-top border-3"><div class="card-body text-center"><div class="text-muted small">Cancelled</div><div class="fs-3 fw-bold text-secondary">{{ c.cancelled }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-2"><div class="card shadow-sm h-100 border-danger border-top border-3"><div class="card-body text-center"><div class="text-muted small">Rejected</div><div class="fs-3 fw-bold text-danger">{{ c.rejected }}</div></div></div></div>
+  {% endwith %}
+</div>
+
+<div class="row g-3 mb-4">
+  {% with f=fin %}
+  <div class="col-sm-6 col-lg-3"><div class="card shadow-sm h-100"><div class="card-body"><div class="text-muted small">Total revenue received</div><div class="fs-4 fw-bold">{{ f.total_received }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card shadow-sm h-100"><div class="card-body"><div class="text-muted small">This month</div><div class="fs-4 fw-bold">{{ f.month_received }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card shadow-sm h-100"><div class="card-body"><div class="text-muted small">Outstanding balance</div><div class="fs-4 fw-bold text-danger">{{ f.outstanding }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card shadow-sm h-100"><div class="card-body"><div class="text-muted small">Unpaid invoices</div><div class="fs-4 fw-bold">{{ f.unpaid_count }}</div></div></div></div>
+  {% endwith %}
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm"><div class="card-header fw-bold">Appointment trend (last 30 days)</div>
+      <div class="card-body"><canvas id="trendChart" height="80"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm"><div class="card-header fw-bold">Revenue by service</div>
+      <div class="card-body"><canvas id="serviceChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card shadow-sm"><div class="card-header fw-bold">Monthly revenue</div>
+      <div class="card-body"><canvas id="revChart" height="80"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold"><i class="bi bi-exclamation-triangle text-warning"></i> Low stock items</div>
+      <div class="card-body">
+        {% if low_stock %}
+        <ul class="list-group list-group-flush">
+          {% for p in low_stock %}
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+            {{ p.name }}<span class="badge bg-danger">{{ p.quantity_in_stock }} left</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}<p class="text-muted mb-0">All stock levels are healthy.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold">Mechanic workload</div>
+      <div class="card-body">
+        {% if mech %}
+        <table class="table table-striped mb-0">
+          <thead><tr><th>Mechanic</th><th>Assigned</th><th>Completed</th><th>In progress</th></tr></thead>
+          <tbody>
+            {% for m in mech %}<tr><td>{{ m.mechanic }}</td><td>{{ m.total_assigned }}</td><td>{{ m.completed }}</td><td>{{ m.in_progress }}</td></tr>{% endfor %}
+          </tbody>
+        </table>
+        {% else %}<p class="text-muted mb-0">No mechanics found.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header fw-bold">Most used spare parts</div>
+      <div class="card-body">
+        {% if top_used %}
+        <table class="table table-striped mb-0">
+          <thead><tr><th>Part</th><th>Times used</th></tr></thead>
+          <tbody>
+            {% for p in top_used %}<tr><td>{{ p.name }}</td><td>{{ p.times_used }}</td></tr>{% endfor %}
+          </tbody>
+        </table>
+        {% else %}<p class="text-muted mb-0">No parts recorded yet.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const NAVY="#12263f", ORANGE="#f28c28";
+function bar(id, labels, data, label){
+  new Chart(document.getElementById(id), {
+    type:"bar",
+    data:{labels:labels,datasets:[{label:label,data:data,
+      backgroundColor:ORANGE,borderColor:ORANGE,borderWidth:1}]},
+    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}
+  });
+}
+function doughnut(id, labels, data){
+  new Chart(document.getElementById(id), {
+    type:"doughnut",
+    data:{labels:labels,datasets:[{data:data,
+      backgroundColor:["#12263f","#f28c28","#2d6a4f","#5c7cfa","#f03e3e",
+                       "#1098ad","#f59f00","#5c940d","#ae3ec9"]}]},
+    options:{plugins:{legend:{position:"bottom"}}}
+  });
+}
+bar("trendChart", {{ trend_labels|safe }}, {{ trend_data|safe }}, "Appointments");
+bar("revChart", {{ rev_labels|safe }}, {{ rev_data|safe }}, "Revenue received");
+doughnut("serviceChart", {{ service_labels|safe }}, {{ service_data|safe }});
+</script>
+{% endblock %}

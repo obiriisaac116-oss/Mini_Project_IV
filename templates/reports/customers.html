@@ -1,0 +1,34 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Customer activity &mdash; AutoCare Workshop{% endblock %}
+{% block sidebar_links %}
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:appointments' %}"><i class="bi bi-calendar-week"></i> Appointments</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:financial' %}"><i class="bi bi-currency-dollar"></i> Financial</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:mechanics' %}"><i class="bi bi-wrench-adjustable"></i> Mechanics</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:inventory' %}"><i class="bi bi-box-seam"></i> Inventory</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link active" href="{% url 'reports:customers' %}"><i class="bi bi-people"></i> Customers</a></li>
+{% endblock %}
+{% block dashboard %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h4 fw-bold mb-0">Customer activity</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'reports:customers_excel' %}"><i class="bi bi-file-earmark-spreadsheet"></i> Excel</a>
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'reports:customers_pdf' %}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+  </div>
+</div>
+<div class="card shadow-sm">
+  <div class="card-body table-responsive">
+    <table class="table table-striped mb-0">
+      <thead><tr><th>Customer</th><th>Email</th><th>Total appointments</th><th>Completed</th><th>Avg rating</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr><td>{{ r.customer }}</td><td>{{ r.email }}</td><td>{{ r.total_appointments }}</td><td>{{ r.completed }}</td>
+          <td>{% if r.avg_rating %}<span class="text-automotive">{{ r.avg_rating }}</span>/5{% else %}&mdash;{% endif %}</td>
+        </tr>
+        {% empty %}<tr><td colspan="5" class="text-muted">No customers found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

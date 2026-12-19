@@ -20,6 +20,7 @@ urlpatterns = [
     path("dashboard/billing/", include("apps.billing.urls")),
     path("dashboard/notifications/", include("apps.notifications.urls")),
     path("dashboard/reviews/", include("apps.reviews.urls")),
+    path("dashboard/reports/", include("apps.reports.urls")),
 ]
 
 if settings.DEBUG:

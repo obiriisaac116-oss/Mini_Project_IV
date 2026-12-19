@@ -106,4 +106,4 @@ def admin_dashboard(request):
             request, "That dashboard is for administrator accounts."
         )
         return redirect("accounts:dashboard_redirect")
-    return render(request, "accounts/admin_dashboard.html")
+    return redirect("reports:dashboard")

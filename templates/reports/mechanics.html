@@ -1,0 +1,32 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Mechanic performance &mdash; AutoCare Workshop{% endblock %}
+{% block sidebar_links %}
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:appointments' %}"><i class="bi bi-calendar-week"></i> Appointments</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:financial' %}"><i class="bi bi-currency-dollar"></i> Financial</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link active" href="{% url 'reports:mechanics' %}"><i class="bi bi-wrench-adjustable"></i> Mechanics</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:inventory' %}"><i class="bi bi-box-seam"></i> Inventory</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:customers' %}"><i class="bi bi-people"></i> Customers</a></li>
+{% endblock %}
+{% block dashboard %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h4 fw-bold mb-0">Mechanic performance</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'reports:mechanics_excel' %}"><i class="bi bi-file-earmark-spreadsheet"></i> Excel</a>
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'reports:mechanics_pdf' %}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+  </div>
+</div>
+<div class="card shadow-sm">
+  <div class="card-body table-responsive">
+    <table class="table table-striped mb-0">
+      <thead><tr><th>Mechanic</th><th>Total assigned</th><th>Completed</th><th>In progress</th><th>Pending</th></tr></thead>
+      <tbody>
+        {% for m in rows %}
+        <tr><td>{{ m.mechanic }}</td><td>{{ m.total_assigned }}</td><td>{{ m.completed }}</td><td>{{ m.in_progress }}</td><td>{{ m.pending }}</td></tr>
+        {% empty %}<tr><td colspan="5" class="text-muted">No mechanics found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

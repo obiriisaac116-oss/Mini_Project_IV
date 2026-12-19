@@ -1,0 +1,54 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Financial report &mdash; AutoCare Workshop{% endblock %}
+{% block sidebar_links %}
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:appointments' %}"><i class="bi bi-calendar-week"></i> Appointments</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link active" href="{% url 'reports:financial' %}"><i class="bi bi-currency-dollar"></i> Financial</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:mechanics' %}"><i class="bi bi-wrench-adjustable"></i> Mechanics</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:inventory' %}"><i class="bi bi-box-seam"></i> Inventory</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:customers' %}"><i class="bi bi-people"></i> Customers</a></li>
+{% endblock %}
+{% block dashboard %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h4 fw-bold mb-0">Financial report</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'reports:financial_excel' %}"><i class="bi bi-file-earmark-spreadsheet"></i> Excel</a>
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'reports:financial_pdf' %}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  {% with f=summary %}
+  <div class="col-sm-4 col-lg-2"><div class="card shadow-sm"><div class="card-body text-center"><div class="small text-muted">Total received</div><div class="fs-5 fw-bold">{{ f.total_received }}</div></div></div></div>
+  <div class="col-sm-4 col-lg-2"><div class="card shadow-sm"><div class="card-body text-center"><div class="small text-muted">This month</div><div class="fs-5 fw-bold">{{ f.month_received }}</div></div></div></div>
+  <div class="col-sm-4 col-lg-2"><div class="card shadow-sm"><div class="card-body text-center"><div class="small text-muted">This week</div><div class="fs-5 fw-bold">{{ f.week_received }}</div></div></div></div>
+  <div class="col-sm-4 col-lg-2"><div class="card shadow-sm"><div class="card-body text-center"><div class="small text-muted">Paid invoices</div><div class="fs-5 fw-bold text-success">{{ f.paid_count }}</div></div></div></div>
+  <div class="col-sm-4 col-lg-2"><div class="card shadow-sm"><div class="card-body text-center"><div class="small text-muted">Partial</div><div class="fs-5 fw-bold text-warning">{{ f.partial_count }}</div></div></div></div>
+  <div class="col-sm-4 col-lg-2"><div class="card shadow-sm"><div class="card-body text-center"><div class="small text-muted">Outstanding</div><div class="fs-5 fw-bold text-danger">{{ f.outstanding }}</div></div></div></div>
+  {% endwith %}
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm"><div class="card-header fw-bold">Revenue by service</div>
+      <div class="card-body"><table class="table table-striped mb-0"><thead><tr><th>Service</th><th>Total received</th></tr></thead>
+      <tbody>{% for r in by_service %}<tr><td>{{ r.service_name }}</td><td>{{ r.total }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm"><div class="card-header fw-bold">Monthly revenue</div>
+      <div class="card-body"><table class="table table-striped mb-0"><thead><tr><th>Period</th><th>Total</th></tr></thead>
+      <tbody>{% for r in by_period %}<tr><td>{{ r.period }}</td><td>{{ r.total }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+<div class="card shadow-sm"><div class="card-header fw-bold">Invoice list</div>
+  <div class="card-body table-responsive">
+    <table class="table table-striped mb-0">
+      <thead><tr><th>Invoice</th><th>Vehicle</th><th>Service</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+      <tbody>{% for r in invoice_rows %}<tr><td>{{ r.invoice_number }}</td><td>{{ r.vehicle }}</td><td>{{ r.service }}</td><td>{{ r.total }}</td><td>{{ r.amount_paid }}</td><td>{{ r.balance }}</td><td>{% if r.state == 'paid' %}<span class="badge bg-success">Paid</span>{% elif r.state == 'partial' %}<span class="badge bg-warning text-dark">Partial</span>{% else %}<span class="badge bg-danger">Unpaid</span>{% endif %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Service history: {{ vehicle }} &mdash; AutoCare Workshop{% endblock %}
+{% block sidebar_links %}
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'accounts:customer_dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link active" href="{% url 'vehicles:list' %}"><i class="bi bi-car-front"></i> My vehicles</a></li>
+{% endblock %}
+{% block dashboard %}
+<h1 class="h4 fw-bold mb-1">Service history: {{ vehicle }}</h1>
+<p class="text-muted">{{ vehicle.make }} {{ vehicle.model }} {{ vehicle.year }} &mdash; {{ vehicle.colour }}</p>
+{% if appointments %}
+  {% for appointment in appointments %}
+  <section class="card shadow-sm mb-4">
+    <div class="card-header fw-bold d-flex flex-wrap justify-content-between gap-2">
+      <span>{{ appointment.appointment_date }} &mdash; {{ appointment.service }}</span>
+      <span class="badge {% if appointment.status == 'completed' %}bg-success{% elif appointment.status == 'cancelled' %}bg-secondary{% else %}bg-primary{% endif %}">{{ appointment.get_status_display }}</span>
+    </div>
+    <div class="card-body">
+      {% if appointment.job_card %}
+        {% with job=appointment.job_card %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <dl class="row mb-0 small">
+              <dt class="col-5">Repair status</dt><dd class="col-7">{{ job.get_status_display }}</dd>
+              <dt class="col-5">Findings</dt><dd class="col-7">{{ job.inspection_findings|default:"&mdash;" }}</dd>
+              <dt class="col-5">Problems</dt><dd class="col-7">{{ job.problems_identified|default:"&mdash;" }}</dd>
+              <dt class="col-5">Repair</dt><dd class="col-7">{{ job.repair_description|default:"&mdash;" }}</dd>
+              <dt class="col-5">Labour cost</dt><dd class="col-7">{{ job.labour_cost }}</dd>
+              <dt class="col-5">Parts cost</dt><dd class="col-7">{{ job.parts_cost }}</dd>
+            </dl>
+          </div>
+          <div class="col-md-6">
+            {% if job.parts_used.all %}
+            <p class="fw-bold small mb-1">Parts used</p>
+            <ul class="list-unstyled small">
+              {% for row in job.parts_used.all %}<li>{{ row.quantity }} x {{ row.spare_part.name }} &mdash; {{ row.unit_price_at_use }} each</li>{% endfor %}
+            </ul>
+            {% endif %}
+            {% if job.invoice %}
+            {% with inv=job.invoice %}
+            <p class="fw-bold small mb-1 mt-2">Invoice {{ inv.invoice_number }}</p>
+            <dl class="row small mb-0">
+              <dt class="col-6">Total</dt><dd class="col-6">{{ inv.total }}</dd>
+              <dt class="col-6">Paid</dt><dd class="col-6">{{ inv.amount_paid }}</dd>
+              <dt class="col-6">Balance</dt><dd class="col-6">{{ inv.balance }}</dd>
+              <dt class="col-6">Status</dt><dd class="col-6">{% if inv.payment_state == 'paid' %}<span class="badge bg-success">Paid</span>{% elif inv.payment_state == 'partial' %}<span class="badge bg-warning text-dark">Partial</span>{% else %}<span class="badge bg-danger">Unpaid</span>{% endif %}</dd>
+            </dl>
+            {% endwith %}
+            {% endif %}
+          </div>
+        </div>
+        {% if job.review %}
+        <hr><p class="mb-0 small"><strong>Your review:</strong> <span class="text-automotive">{{ job.review.stars }}</span> {{ job.review.rating }}/5 &mdash; {{ job.review.comment|default:"No comment" }}</p>
+        {% elif job.status in 'completed,ready_for_collection' %}
+        <hr><a class="btn btn-sm btn-outline-dark" href="{% url 'reviews:create' job.pk %}">Leave a review</a>
+        {% endif %}
+        {% endwith %}
+      {% else %}<p class="text-muted mb-0">No job card yet.</p>{% endif %}
+    </div>
+  </section>
+  {% endfor %}
+{% else %}
+<div class="alert alert-info">No appointments recorded for this vehicle yet.</div>
+{% endif %}
+{% endblock %}

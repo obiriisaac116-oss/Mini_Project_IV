@@ -41,19 +41,15 @@
         <td>{{ vehicle.year }}</td>
         <td>{{ vehicle.colour }}</td>
         <td class="text-end">
-          <a class="btn btn-sm btn-outline-dark" href="{% url 'vehicles:edit' vehicle.pk %}">
-            Edit
-          </a>
+          <a class="btn btn-sm btn-outline-dark" href="{% url 'vehicles:edit' vehicle.pk %}">Edit</a>
+          <a class="btn btn-sm btn-accent" href="{% url 'reports:service_history' vehicle.pk %}">Service history</a>
         </td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
-<p class="text-muted small mb-0">
-  Service history and appointment booking for each vehicle arrive in the
-  next development stages.
-</p>
+<p class="text-muted small mb-0">Select <strong>Service history</strong> next to a vehicle to view its full repair record.</p>
 {% else %}
 <div class="alert alert-info">
   You have no registered vehicles yet. Add your first vehicle to be able

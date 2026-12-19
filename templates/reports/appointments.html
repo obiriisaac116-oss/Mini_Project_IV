@@ -1,0 +1,51 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Appointment report &mdash; AutoCare Workshop{% endblock %}
+{% block sidebar_links %}
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:dashboard' %}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link active" href="{% url 'reports:appointments' %}"><i class="bi bi-calendar-week"></i> Appointments</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:financial' %}"><i class="bi bi-currency-dollar"></i> Financial</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:mechanics' %}"><i class="bi bi-wrench-adjustable"></i> Mechanics</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:inventory' %}"><i class="bi bi-box-seam"></i> Inventory</a></li>
+<li class="nav-item mb-2"><a class="nav-link dash-link" href="{% url 'reports:customers' %}"><i class="bi bi-people"></i> Customers</a></li>
+{% endblock %}
+{% block dashboard %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h1 class="h4 fw-bold mb-0">Appointment report</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'reports:appointments_excel' %}"><i class="bi bi-file-earmark-spreadsheet"></i> Excel</a>
+    <a class="btn btn-sm btn-outline-dark" href="{% url 'reports:appointments_pdf' %}"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
+  </div>
+</div>
+{% with c=counts %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-4 col-lg-2"><div class="card shadow-sm"><div class="card-body text-center"><div class="small text-muted">Total</div><div class="fs-3 fw-bold">{{ c.total }}</div></div></div></div>
+  <div class="col-sm-4 col-lg-2"><div class="card shadow-sm"><div class="card-body text-center"><div class="small text-muted">Pending</div><div class="fs-3 fw-bold">{{ c.pending }}</div></div></div></div>
+  <div class="col-sm-4 col-lg-2"><div class="card shadow-sm"><div class="card-body text-center"><div class="small text-muted">Approved</div><div class="fs-3 fw-bold">{{ c.approved }}</div></div></div></div>
+  <div class="col-sm-4 col-lg-2"><div class="card shadow-sm"><div class="card-body text-center"><div class="small text-muted">Completed</div><div class="fs-3 fw-bold">{{ c.completed }}</div></div></div></div>
+  <div class="col-sm-4 col-lg-2"><div class="card shadow-sm"><div class="card-body text-center"><div class="small text-muted">Cancelled</div><div class="fs-3 fw-bold">{{ c.cancelled }}</div></div></div></div>
+  <div class="col-sm-4 col-lg-2"><div class="card shadow-sm"><div class="card-body text-center"><div class="small text-muted">Rejected</div><div class="fs-3 fw-bold">{{ c.rejected }}</div></div></div></div>
+</div>
+{% endwith %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm"><div class="card-header fw-bold">Most requested services</div>
+      <div class="card-body">
+        <table class="table table-striped mb-0">
+          <thead><tr><th>Service</th><th>Appointments</th></tr></thead>
+          <tbody>{% for s in services %}<tr><td>{{ s.name }}</td><td>{{ s.count }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm"><div class="card-header fw-bold">Monthly trend (last 12 months)</div>
+      <div class="card-body">
+        <table class="table table-striped mb-0">
+          <thead><tr><th>Period</th><th>Appointments</th></tr></thead>
+          <tbody>{% for t in trend_monthly %}<tr><td>{{ t.period }}</td><td>{{ t.count }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
