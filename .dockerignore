@@ -1,0 +1,12 @@
+# Never copy these into the Docker image.
+.env
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.gitignore
+media/
+staticfiles/
+*.sqlite3
+.DS_Store
