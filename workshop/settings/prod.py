@@ -71,11 +71,19 @@ if DATABASE_URL:
 
 # ── Static files via WhiteNoise ───────────────────────────────────────────────
 
+# ── Static files via WhiteNoise ───────────────────────────────────────────────
+# Insert WhiteNoise right after SecurityMiddleware.
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",   # must be second
-] + [m for m in MIDDLEWARE  # noqa: F405
-     if m != "django.middleware.security.SecurityMiddleware"]
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
 
 STORAGES = {
     "default": {
